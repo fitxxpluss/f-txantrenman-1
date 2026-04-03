@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FITX - Kişisel Antrenman Programı</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            color: white; min-height: 100vh; padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .logo { text-align: center; font-size: 72px; font-weight: 900; margin-bottom: 10px; }
+        .fit { color: #fff; }
+        .x { color: #FF8C00; }
+        .tagline { text-align: center; color: #FFD700; font-size: 24px; margin-bottom: 40px; }
+        .btn {
+            display: block; width: 100%; max-width: 500px; margin: 0 auto 20px;
+            padding: 25px 60px; border: none; border-radius: 15px;
+            font-size: 28px; font-weight: 900; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-instagram { background: linear-gradient(135deg, #833AB4 0%, #FD1D1D 100%); color: white; }
+        .btn-main { background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%); color: #000; }
+        .btn:hover { transform: translateY(-3px); }
+        .hidden { display: none !important; }
+        .form-container, .program-container {
+            background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px; padding: 40px; margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; color: #FFD700; font-weight: 700; margin-bottom: 10px; font-size: 18px; }
+        input, select {
+            width: 100%; padding: 15px; border-radius: 10px; border: 2px solid rgba(255, 215, 0, 0.3);
+            background: rgba(255, 255, 255, 0.1); color: white; font-size: 16px;
+        }
+        input:focus, select:focus { outline: none; border-color: #FFD700; }
+        select option { background: #1a1a1a; color: white; }
+        .program-title { font-size: 36px; color: #FFD700; margin-bottom: 30px; text-align: center; font-weight: 900; }
+        .program-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .info-card { background: rgba(255, 215, 0, 0.1); padding: 20px; border-radius: 12px; text-align: center; border: 1px solid rgba(255, 215, 0, 0.3); }
+        .info-label { color: #FFD700; font-size: 12px; margin-bottom: 8px; font-weight: 600; }
+        .info-value { font-size: 18px; font-weight: 700; }
+        .section-header {
+            background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%); color: #000; padding: 20px;
+            border-radius: 15px; font-size: 24px; font-weight: 900; margin: 30px 0 20px 0; text-align: center;
+        }
+        .exercise-item {
+            background: rgba(255, 255, 255, 0.03); border: 2px solid rgba(255, 215, 0, 0.2);
+            border-radius: 12px; padding: 25px; margin-bottom: 20px;
+        }
+        .exercise-name { font-size: 24px; font-weight: 800; color: #FFD700; margin-bottom: 15px; }
+        .exercise-specs { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .spec-badge { background: rgba(255, 215, 0, 0.25); padding: 12px 20px; border-radius: 25px; font-size: 16px; font-weight: 800; color: #FFD700; }
+        .exercise-details { background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 12px; margin-bottom: 15px; line-height: 1.8; }
+        .exercise-details strong { color: #FFD700; display: block; margin-bottom: 8px; }
+        .video-btn {
+            width: 100%; padding: 18px; background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%);
+            border: none; border-radius: 12px; color: white; font-size: 18px; font-weight: 900; cursor: pointer;
+        }
+        .video-btn:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="screen1">
+            <div class="logo"><span class="fit">FIT</span><span class="x">X</span></div>
+            <div class="tagline">Kişiselleştirilmiş Antrenman Programı</div>
+            <button class="btn btn-instagram" onclick="window.open('https://www.instagram.com/fitx.plus','_blank')">📷 @fitx.plus</button>
+            <button class="btn btn-main" onclick="showForm()">💪 KİŞİSEL ANTRENMAN PROGRAMI OLUŞTUR</button>
+            <button class="btn btn-instagram" onclick="showFeedbackScreen()" style="background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%); color: #000;">💬 ÖNERİ & ŞİKAYET</button>
+        </div>
+        
+        <div id="screen2" class="hidden">
+            <div class="form-container">
+                <h2 style="color:#FFD700;margin-bottom:25px;text-align:center;font-size:28px;">📋 Bilgilerinizi Girin</h2>
+                <div class="form-group">
+                    <label>👤 İsim Soyisim *</label>
+                    <input type="text" id="userName" placeholder="Örn: Ahmet Yılmaz">
+                </div>
+                <div class="form-group">
+                    <label>🎯 Hedefiniz *</label>
+                    <select id="userGoal">
+                        <option value="">Seçiniz...</option>
+                        <option value="weight_loss">🔥 Kilo Vermek</option>
+                        <option value="muscle_gain">💪 Kas Yapmak</option>
+                        <option value="strength">⚡ Güç Artırma</option>
+                        <option value="endurance">🏃 Dayanıklılık</option>
+                        <option value="toning">✨ Şekillendirme</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📊 Deneyim Seviyeniz *</label>
+                    <select id="userExp">
+                        <option value="">Seçiniz...</option>
+                        <option value="beginner">🌱 Başlangıç</option>
+                        <option value="intermediate">📈 Orta</option>
+                        <option value="advanced">🏆 İleri</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>🎯 Kas Grubu *</label>
+                    <select id="userMuscle">
+                        <option value="">Seçiniz...</option>
+                        <optgroup label="💪 TEK BÖLGE">
+                            <option value="chest">Göğüs</option>
+                            <option value="back">Sırt</option>
+                            <option value="legs">Bacak</option>
+                            <option value="shoulders">Omuz</option>
+                            <option value="arms">Kol</option>
+                            <option value="core">Karın</option>
+                            <option value="glutes">Kalça</option>
+                        </optgroup>
+                        <optgroup label="🔥 İKİLİ BÖLGE">
+                            <option value="chest_triceps">Göğüs + Triceps</option>
+                            <option value="back_biceps">Sırt + Biceps</option>
+                            <option value="chest_shoulders">Göğüs + Omuz</option>
+                            <option value="back_shoulders">Sırt + Omuz</option>
+                            <option value="legs_glutes">Bacak + Kalça</option>
+                            <option value="chest_back">Göğüs + Sırt</option>
+                            <option value="arms_shoulders">Kol + Omuz</option>
+                            <option value="legs_core">Bacak + Karın</option>
+                            <option value="shoulders_arms">Omuz + Kol</option>
+                            <option value="back_core">Sırt + Karın</option>
+                        </optgroup>
+                        <optgroup label="🌟 ÖZEL">
+                            <option value="fullbody">Full Body</option>
+                            <option value="upper">Upper Body</option>
+                            <option value="lower">Lower Body</option>
+                            <option value="push">Push (İtme)</option>
+                            <option value="pull">Pull (Çekme)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <button class="btn btn-main" onclick="createProgram()">✅ PROGRAM OLUŞTUR</button>
+                <button class="btn btn-instagram" onclick="showHome()">← Ana Sayfa</button>
+            </div>
+        </div>
+        
+        <div id="screen3" class="hidden">
+            <div class="program-container">
+                <div class="program-title">💪 Antrenman Programınız Hazır!</div>
+                <div class="program-info" id="infoBox"></div>
+                <div id="programBox"></div>
+                <button class="btn btn-main" onclick="showForm()">🔄 Yeni Program</button>
+            </div>
+        </div>
+        
+        <!-- EKRAN 4: Öneri & Şikayet -->
+        <div id="screen4" class="hidden">
+            <div class="form-container">
+                <h2 style="color:#FFD700;margin-bottom:10px;text-align:center;font-size:32px;">💬 Öneri & Şikayet</h2>
+                <p style="color:#fff;text-align:center;margin-bottom:30px;opacity:0.8;line-height:1.6;">
+                    Görüşleriniz bizim için çok değerlidir. Lütfen önerilerinizi veya şikayetlerinizi detaylı olarak paylaşın.
+                </p>
+                
+                <div class="form-group">
+                    <label>👤 Ad Soyad *</label>
+                    <input type="text" id="feedbackName" placeholder="Adınızı ve soyadınızı girin">
+                </div>
+                
+                <div class="form-group">
+                    <label>💭 Mesajınız *</label>
+                    <textarea id="feedbackMessage" rows="8" style="width:100%;padding:15px;border-radius:10px;border:2px solid rgba(255,215,0,0.3);background:rgba(255,255,255,0.1);color:white;font-size:16px;font-family:inherit;resize:vertical;" placeholder="Lütfen önerinizi veya şikayetinizi detaylı olarak yazın..."></textarea>
+                </div>
+                
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:20px;">
+                    <button class="btn" onclick="submitFeedback('suggestion')" style="background:linear-gradient(135deg,#00CC00,#009900);color:#fff;padding:20px;font-size:18px;border:none;">
+                        💡 ÖNERİ GÖNDER
+                    </button>
+                    <button class="btn" onclick="submitFeedback('complaint')" style="background:linear-gradient(135deg,#FF6B6B,#CC0000);color:#fff;padding:20px;font-size:18px;border:none;">
+                        ⚠️ ŞİKAYET GÖNDER
+                    </button>
+                </div>
+                
+                <button class="btn btn-instagram" onclick="showHome()">← Ana Sayfaya Dön</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const SHEETS = 'https://script.google.com/macros/s/AKfycbyHxDt2tZVWhnaWafZ4mcpOFj5N74-Sx0ed1DUgq9Abwy7fA5wVEFZvf7GGO_U4731vZA/exec';
+        
+        function showHome() {
+            document.getElementById('screen1').classList.remove('hidden');
+            document.getElementById('screen2').classList.add('hidden');
+            document.getElementById('screen3').classList.add('hidden');
+            document.getElementById('screen4').classList.add('hidden');
+            window.scrollTo(0,0);
+        }
+        
+        function showForm() {
+            document.getElementById('screen1').classList.add('hidden');
+            document.getElementById('screen2').classList.remove('hidden');
+            document.getElementById('screen3').classList.add('hidden');
+            document.getElementById('screen4').classList.add('hidden');
+            window.scrollTo(0,0);
+        }
+        
+        function showProgram() {
+            document.getElementById('screen1').classList.add('hidden');
+            document.getElementById('screen2').classList.add('hidden');
+            document.getElementById('screen3').classList.remove('hidden');
+            document.getElementById('screen4').classList.add('hidden');
+            window.scrollTo(0,0);
+        }
+        
+        function showFeedbackScreen() {
+            document.getElementById('screen1').classList.add('hidden');
+            document.getElementById('screen2').classList.add('hidden');
+            document.getElementById('screen3').classList.add('hidden');
+            document.getElementById('screen4').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+        
+        function createProgram() {
+            const n = document.getElementById('userName').value.trim();
+            const g = document.getElementById('userGoal').value;
+            const e = document.getElementById('userExp').value;
+            const m = document.getElementById('userMuscle').value;
+            
+            if (!n || n.length < 5) { alert('❌ Lütfen adınızı ve soyadınızı girin (en az 5 karakter)!'); return; }
+            if (!n.includes(' ')) { alert('❌ Lütfen hem adınızı hem de soyadınızı girin!'); return; }
+            if (!g) { alert('❌ Lütfen hedefinizi seçin!'); return; }
+            if (!e) { alert('❌ Lütfen deneyim seviyenizi seçin!'); return; }
+            if (!m) { alert('❌ Lütfen kas grubunu seçin!'); return; }
+            
+            const name = n.toLocaleUpperCase('tr-TR');
+            
+            const goals = {'weight_loss':'Kilo Vermek','muscle_gain':'Kas Yapmak','strength':'Güç Artırma','endurance':'Dayanıklılık','toning':'Şekillendirme'};
+            const exps = {'beginner':'Başlangıç','intermediate':'Orta','advanced':'İleri'};
+            const muscles = {
+                'chest':'Göğüs','back':'Sırt','legs':'Bacak','shoulders':'Omuz','arms':'Kol',
+                'core':'Karın','glutes':'Kalça','chest_triceps':'Göğüs + Triceps',
+                'back_biceps':'Sırt + Biceps','chest_shoulders':'Göğüs + Omuz',
+                'back_shoulders':'Sırt + Omuz','legs_glutes':'Bacak + Kalça',
+                'chest_back':'Göğüs + Sırt','arms_shoulders':'Kol + Omuz',
+                'legs_core':'Bacak + Karın','shoulders_arms':'Omuz + Kol',
+                'back_core':'Sırt + Karın','fullbody':'Full Body',
+                'upper':'Upper Body','lower':'Lower Body','push':'Push','pull':'Pull'
+            };
+            
+            document.getElementById('infoBox').innerHTML = `
+                <div class="info-card"><div class="info-label">İsim</div><div class="info-value">${name}</div></div>
+                <div class="info-card"><div class="info-label">Hedef</div><div class="info-value">${goals[g]}</div></div>
+                <div class="info-card"><div class="info-label">Deneyim</div><div class="info-value">${exps[e]}</div></div>
+                <div class="info-card"><div class="info-label">Bölge</div><div class="info-value">${muscles[m]}</div></div>
+            `;
+            
+            const p = getProg(m, e, g);
+            let h = '<div class="section-header">🔥 ISINMA (5 Dakika)</div>' + makeEx(p.warmup, true);
+            h += '<div class="section-header">💪 ANA ANTRENMAN</div>';
+            p.main.forEach(x => h += makeEx(x, false));
+            h += '<div class="section-header">🧘 SOĞUMA (5 Dakika)</div>' + makeEx(p.cooldown, true);
+            
+            document.getElementById('programBox').innerHTML = h;
+            
+            saveDB(name, g, e, m);
+            addPnt(name);
+            showProgram();
+        }
+        
+        function makeEx(x, cardio) {
+            if (cardio) {
+                return `<div class="exercise-item"><div class="exercise-name">${x.name}</div>
+                <div class="exercise-specs"><span class="spec-badge">⏱️ 5 Dakika</span></div>
+                <div class="exercise-details"><strong>📖 Nasıl Yapılır:</strong>${x.detail}</div>
+                <button class="video-btn" onclick="openVid('${x.name}')">📹 Video İzle</button></div>`;
+            }
+            return `<div class="exercise-item"><div class="exercise-name">${x.name}</div>
+            <div class="exercise-specs"><span class="spec-badge">📊 ${x.sets} Set</span>
+            <span class="spec-badge">🔄 ${x.reps} Tekrar</span>
+            <span class="spec-badge">⏸️ ${x.rest}</span></div>
+            <div class="exercise-details"><strong>📖 Nasıl Yapılır:</strong>${x.detail}</div>
+            <button class="video-btn" onclick="openVid('${x.name}')">📹 Video İzle</button></div>`;
+        }
+        
+        function openVid(n) { window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' nasıl yapılır'), '_blank'); }
+        
+        function getProg(m, e, g) {
+            const k = m + '_' + e + '_' + g;
+            const sp = {
+                'chest_beginner_weight_loss': {
+                    warmup: {name:"Koşu Bandı",detail:"7-8 km/h hızda 5 dakika koşu"},
+                    main: [
+                        {name:"Bench Press",sets:"4",reps:"15",rest:"60 sn",detail:"Hafif ağırlık, yüksek tekrar"},
+                        {name:"İncline Press",sets:"4",reps:"15",rest:"60 sn",detail:"Sürekli tempo"},
+                        {name:"Cable Fly",sets:"3",reps:"20",rest:"45 sn",detail:"Yüksek tekrar"},
+                        {name:"Push-up",sets:"3",reps:"20",rest:"45 sn",detail:"Hızlı tempo"}
+                    ],
+                    cooldown: {name:"Hızlı Yürüyüş",detail:"5 dakika tempolu yürüyüş"}
+                },
+                'chest_beginner_muscle_gain': {
+                    warmup: {name:"Hafif Kardiyo",detail:"Yavaş tempo ısınma"},
+                    main: [
+                        {name:"Bench Press",sets:"4",reps:"8",rest:"90 sn",detail:"Ağır yük"},
+                        {name:"İncline Press",sets:"4",reps:"10",rest:"90 sn",detail:"Kontrollü"},
+                        {name:"Dumbbell Fly",sets:"3",reps:"12",rest:"75 sn",detail:"Gerilme"},
+                        {name:"Cable Crossover",sets:"3",reps:"12",rest:"75 sn",detail:"Pump"}
+                    ],
+                    cooldown: {name:"Yavaş Yürüyüş",detail:"Toparlanma"}
+                }
+            };
+            if (sp[k]) return sp[k];
+            
+            const db = {
+                chest: {
+                    warmup: {name:"Koşu Bandı",detail:"5-6 km/h hafif koşu"},
+                    main: [
+                        {name:"Bench Press",sets:"3",reps:"10",rest:"90 sn",detail:"Yatay bench press"},
+                        {name:"İncline Press",sets:"3",reps:"12",rest:"75 sn",detail:"30° eğimli press"},
+                        {name:"Cable Fly",sets:"3",reps:"12",rest:"60 sn",detail:"Kablo açılışı"},
+                        {name:"Push-up",sets:"3",reps:"15",rest:"60 sn",detail:"Klasik şınav"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Germe hareketleri"}
+                },
+                back: {
+                    warmup: {name:"Rowing",detail:"Hafif kürek"},
+                    main: [
+                        {name:"Lat Pulldown",sets:"3",reps:"12",rest:"75 sn",detail:"Geniş tutuş"},
+                        {name:"Seated Row",sets:"3",reps:"12",rest:"75 sn",detail:"Kablo kürek"},
+                        {name:"Dumbbell Row",sets:"3",reps:"10",rest:"60 sn",detail:"Tek kol"},
+                        {name:"Face Pull",sets:"3",reps:"15",rest:"60 sn",detail:"Rope"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Sırt germe"}
+                },
+                legs: {
+                    warmup: {name:"Bisiklet",detail:"Hafif bisiklet"},
+                    main: [
+                        {name:"Squat",sets:"3",reps:"12",rest:"90 sn",detail:"Barbell squat"},
+                        {name:"Leg Press",sets:"3",reps:"12",rest:"75 sn",detail:"Bacak presi"},
+                        {name:"Leg Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Hamstring"},
+                        {name:"Calf Raise",sets:"3",reps:"15",rest:"60 sn",detail:"Baldır"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Bacak germe"}
+                },
+                shoulders: {
+                    warmup: {name:"Arm Circles",detail:"Kol çevirme"},
+                    main: [
+                        {name:"Shoulder Press",sets:"3",reps:"12",rest:"75 sn",detail:"Omuz presi"},
+                        {name:"Lateral Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Yan açılış"},
+                        {name:"Front Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Ön kaldırış"},
+                        {name:"Rear Delt Fly",sets:"3",reps:"15",rest:"60 sn",detail:"Arka omuz"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Omuz germe"}
+                },
+                arms: {
+                    warmup: {name:"Kardiyo",detail:"Hafif ısınma"},
+                    main: [
+                        {name:"Barbell Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Biceps curl"},
+                        {name:"Hammer Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Çekiç curl"},
+                        {name:"Tricep Pushdown",sets:"3",reps:"12",rest:"60 sn",detail:"Triceps pushdown"},
+                        {name:"Overhead Extension",sets:"3",reps:"12",rest:"60 sn",detail:"Baş üstü triceps"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Kol germe"}
+                },
+                core: {
+                    warmup: {name:"Yürüyüş",detail:"Hafif yürüyüş"},
+                    main: [
+                        {name:"Plank",sets:"3",reps:"30 sn",rest:"60 sn",detail:"Düz plank tutma"},
+                        {name:"Crunch",sets:"3",reps:"15",rest:"60 sn",detail:"Karın mekiği"},
+                        {name:"Leg Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Bacak kaldırma"},
+                        {name:"Russian Twist",sets:"3",reps:"20",rest:"60 sn",detail:"Gövde rotasyonu"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Karın germe"}
+                },
+                glutes: {
+                    warmup: {name:"Bisiklet",detail:"Hafif bisiklet"},
+                    main: [
+                        {name:"Hip Thrust",sets:"3",reps:"15",rest:"75 sn",detail:"Kalça itme hareketi"},
+                        {name:"Bulgarian Split Squat",sets:"3",reps:"10",rest:"75 sn",detail:"Tek bacak squat"},
+                        {name:"Glute Kickback",sets:"3",reps:"12",rest:"60 sn",detail:"Kalça geri tekmesi"},
+                        {name:"Fire Hydrant",sets:"3",reps:"12",rest:"60 sn",detail:"İtfaiye hareketi"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Kalça germe"}
+                },
+                chest_triceps: {
+                    warmup: {name:"Koşu Bandı",detail:"Üst vücut ısınması"},
+                    main: [
+                        {name:"Bench Press",sets:"3",reps:"10",rest:"90 sn",detail:"Göğüs ana hareketi"},
+                        {name:"İncline Press",sets:"3",reps:"12",rest:"75 sn",detail:"Üst göğüs"},
+                        {name:"Cable Fly",sets:"3",reps:"12",rest:"60 sn",detail:"Göğüs izolasyonu"},
+                        {name:"Tricep Pushdown",sets:"3",reps:"12",rest:"60 sn",detail:"Triceps izolasyonu"},
+                        {name:"Overhead Extension",sets:"3",reps:"12",rest:"60 sn",detail:"Long head triceps"},
+                        {name:"Dips",sets:"3",reps:"10",rest:"60 sn",detail:"Compound triceps"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Göğüs ve triceps germe"}
+                },
+                back_biceps: {
+                    warmup: {name:"Rowing",detail:"Sırt ısınması"},
+                    main: [
+                        {name:"Lat Pulldown",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt genişliği"},
+                        {name:"Seated Row",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt kalınlığı"},
+                        {name:"Dumbbell Row",sets:"3",reps:"10",rest:"60 sn",detail:"Sırt detayı"},
+                        {name:"Barbell Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Biceps kütlesi"},
+                        {name:"Hammer Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Brachialis"},
+                        {name:"Concentration Curl",sets:"3",reps:"15",rest:"60 sn",detail:"Biceps peak"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Sırt ve biceps germe"}
+                },
+                chest_shoulders: {
+                    warmup: {name:"Arm Circles",detail:"Dinamik ısınma"},
+                    main: [
+                        {name:"Bench Press",sets:"3",reps:"10",rest:"90 sn",detail:"Göğüs çalışması"},
+                        {name:"İncline Press",sets:"3",reps:"12",rest:"75 sn",detail:"Üst göğüs"},
+                        {name:"Dumbbell Fly",sets:"3",reps:"12",rest:"60 sn",detail:"Göğüs izolasyonu"},
+                        {name:"Shoulder Press",sets:"3",reps:"12",rest:"75 sn",detail:"Omuz presi"},
+                        {name:"Lateral Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Yan deltoid"},
+                        {name:"Front Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Ön deltoid"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Göğüs ve omuz germe"}
+                },
+                back_shoulders: {
+                    warmup: {name:"Rowing",detail:"Sırt ve omuz ısınması"},
+                    main: [
+                        {name:"Lat Pulldown",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt genişliği"},
+                        {name:"Seated Row",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt kalınlığı"},
+                        {name:"Face Pull",sets:"3",reps:"15",rest:"60 sn",detail:"Arka deltoid"},
+                        {name:"Shoulder Press",sets:"3",reps:"12",rest:"75 sn",detail:"Omuz presi"},
+                        {name:"Lateral Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Yan omuz"},
+                        {name:"Rear Delt Fly",sets:"3",reps:"15",rest:"60 sn",detail:"Arka omuz"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Sırt ve omuz germe"}
+                },
+                legs_glutes: {
+                    warmup: {name:"Bisiklet",detail:"Alt vücut ısınması"},
+                    main: [
+                        {name:"Squat",sets:"3",reps:"12",rest:"90 sn",detail:"Bacak compound"},
+                        {name:"Leg Press",sets:"3",reps:"12",rest:"75 sn",detail:"Quad ve glute"},
+                        {name:"Leg Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Hamstring"},
+                        {name:"Hip Thrust",sets:"3",reps:"15",rest:"75 sn",detail:"Glute odaklı"},
+                        {name:"Bulgarian Split Squat",sets:"3",reps:"10",rest:"75 sn",detail:"Tek bacak"},
+                        {name:"Glute Kickback",sets:"3",reps:"12",rest:"60 sn",detail:"Glute izolasyon"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Bacak ve kalça germe"}
+                },
+                chest_back: {
+                    warmup: {name:"Koşu Bandı",detail:"Üst vücut ısınması"},
+                    main: [
+                        {name:"Bench Press",sets:"3",reps:"10",rest:"90 sn",detail:"Göğüs compound"},
+                        {name:"Lat Pulldown",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt genişliği"},
+                        {name:"İncline Press",sets:"3",reps:"12",rest:"75 sn",detail:"Üst göğüs"},
+                        {name:"Seated Row",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt kalınlığı"},
+                        {name:"Cable Fly",sets:"3",reps:"12",rest:"60 sn",detail:"Göğüs izolasyon"},
+                        {name:"Face Pull",sets:"3",reps:"15",rest:"60 sn",detail:"Arka omuz"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Göğüs ve sırt germe"}
+                },
+                arms_shoulders: {
+                    warmup: {name:"Arm Circles",detail:"Üst vücut ısınması"},
+                    main: [
+                        {name:"Shoulder Press",sets:"3",reps:"12",rest:"75 sn",detail:"Omuz presi"},
+                        {name:"Lateral Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Yan omuz"},
+                        {name:"Barbell Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Biceps"},
+                        {name:"Tricep Pushdown",sets:"3",reps:"12",rest:"60 sn",detail:"Triceps"},
+                        {name:"Hammer Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Brachialis"},
+                        {name:"Overhead Extension",sets:"3",reps:"12",rest:"60 sn",detail:"Long head"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Kol ve omuz germe"}
+                },
+                legs_core: {
+                    warmup: {name:"Bisiklet",detail:"Alt vücut ısınması"},
+                    main: [
+                        {name:"Squat",sets:"3",reps:"12",rest:"90 sn",detail:"Bacak compound"},
+                        {name:"Leg Press",sets:"3",reps:"12",rest:"75 sn",detail:"Quad çalışması"},
+                        {name:"Leg Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Hamstring"},
+                        {name:"Plank",sets:"3",reps:"30 sn",rest:"60 sn",detail:"Core stabilizasyon"},
+                        {name:"Crunch",sets:"3",reps:"15",rest:"60 sn",detail:"Karın"},
+                        {name:"Russian Twist",sets:"3",reps:"20",rest:"60 sn",detail:"Obliques"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Bacak ve karın germe"}
+                },
+                shoulders_arms: {
+                    warmup: {name:"Arm Circles",detail:"Dinamik ısınma"},
+                    main: [
+                        {name:"Shoulder Press",sets:"3",reps:"12",rest:"75 sn",detail:"Omuz compound"},
+                        {name:"Lateral Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Yan deltoid"},
+                        {name:"Front Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Ön deltoid"},
+                        {name:"Barbell Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Biceps kütlesi"},
+                        {name:"Tricep Pushdown",sets:"3",reps:"12",rest:"60 sn",detail:"Triceps"},
+                        {name:"Hammer Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Çekiç curl"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Omuz ve kol germe"}
+                },
+                back_core: {
+                    warmup: {name:"Rowing",detail:"Sırt ısınması"},
+                    main: [
+                        {name:"Lat Pulldown",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt genişliği"},
+                        {name:"Seated Row",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt kalınlığı"},
+                        {name:"Dumbbell Row",sets:"3",reps:"10",rest:"60 sn",detail:"Tek kol row"},
+                        {name:"Plank",sets:"3",reps:"30 sn",rest:"60 sn",detail:"Core"},
+                        {name:"Crunch",sets:"3",reps:"15",rest:"60 sn",detail:"Karın"},
+                        {name:"Leg Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Alt karın"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Sırt ve karın germe"}
+                },
+                fullbody: {
+                    warmup: {name:"Koşu Bandı",detail:"Tüm vücut ısınması"},
+                    main: [
+                        {name:"Squat",sets:"3",reps:"12",rest:"90 sn",detail:"Alt vücut compound"},
+                        {name:"Bench Press",sets:"3",reps:"10",rest:"90 sn",detail:"Üst vücut itme"},
+                        {name:"Lat Pulldown",sets:"3",reps:"12",rest:"75 sn",detail:"Üst vücut çekme"},
+                        {name:"Shoulder Press",sets:"3",reps:"12",rest:"75 sn",detail:"Omuz"},
+                        {name:"Barbell Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Biceps"},
+                        {name:"Plank",sets:"3",reps:"30 sn",rest:"60 sn",detail:"Core"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Tüm vücut germe"}
+                },
+                upper: {
+                    warmup: {name:"Arm Circles",detail:"Üst vücut dinamik"},
+                    main: [
+                        {name:"Bench Press",sets:"3",reps:"10",rest:"90 sn",detail:"Göğüs"},
+                        {name:"Lat Pulldown",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt"},
+                        {name:"Shoulder Press",sets:"3",reps:"12",rest:"75 sn",detail:"Omuz"},
+                        {name:"Barbell Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Biceps"},
+                        {name:"Tricep Pushdown",sets:"3",reps:"12",rest:"60 sn",detail:"Triceps"},
+                        {name:"Face Pull",sets:"3",reps:"15",rest:"60 sn",detail:"Arka deltoid"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Üst vücut germe"}
+                },
+                lower: {
+                    warmup: {name:"Bisiklet",detail:"Alt vücut ısınması"},
+                    main: [
+                        {name:"Squat",sets:"3",reps:"12",rest:"90 sn",detail:"Quad ve glute"},
+                        {name:"Romanian Deadlift",sets:"3",reps:"12",rest:"75 sn",detail:"Hamstring ve glute"},
+                        {name:"Leg Press",sets:"3",reps:"12",rest:"75 sn",detail:"Quad"},
+                        {name:"Hip Thrust",sets:"3",reps:"15",rest:"60 sn",detail:"Glute"},
+                        {name:"Leg Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Hamstring"},
+                        {name:"Calf Raise",sets:"3",reps:"15",rest:"60 sn",detail:"Baldır"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Alt vücut germe"}
+                },
+                push: {
+                    warmup: {name:"Koşu Bandı",detail:"İtme kasları ısınması"},
+                    main: [
+                        {name:"Bench Press",sets:"3",reps:"10",rest:"90 sn",detail:"Göğüs compound"},
+                        {name:"İncline Press",sets:"3",reps:"12",rest:"75 sn",detail:"Üst göğüs"},
+                        {name:"Shoulder Press",sets:"3",reps:"12",rest:"75 sn",detail:"Omuz"},
+                        {name:"Lateral Raise",sets:"3",reps:"12",rest:"60 sn",detail:"Yan deltoid"},
+                        {name:"Tricep Pushdown",sets:"3",reps:"12",rest:"60 sn",detail:"Triceps"},
+                        {name:"Overhead Extension",sets:"3",reps:"12",rest:"60 sn",detail:"Long head"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"İtme kasları germe"}
+                },
+                pull: {
+                    warmup: {name:"Rowing",detail:"Çekme kasları ısınması"},
+                    main: [
+                        {name:"Deadlift",sets:"3",reps:"8",rest:"120 sn",detail:"Posterior chain"},
+                        {name:"Lat Pulldown",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt genişliği"},
+                        {name:"Seated Row",sets:"3",reps:"12",rest:"75 sn",detail:"Sırt kalınlığı"},
+                        {name:"Face Pull",sets:"3",reps:"15",rest:"60 sn",detail:"Arka deltoid"},
+                        {name:"Barbell Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Biceps"},
+                        {name:"Hammer Curl",sets:"3",reps:"12",rest:"60 sn",detail:"Brachialis"}
+                    ],
+                    cooldown: {name:"Yürüyüş",detail:"Çekme kasları germe"}
+                }
+            };
+            return db[m] || db.chest;
+        }
+        
+        function saveDB(n, g, e, m) {
+            fetch(SHEETS, {
+                method: 'POST', mode: 'no-cors',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'ADD_WORKOUT',data:{isim:n,hedef:g,deneyim:e,kasGrubu:m,tarih:new Date().toLocaleString('tr-TR')}})
+            });
+        }
+        
+        function addPnt(n) {
+            const un = n.toLocaleUpperCase('tr-TR');
+            const d = JSON.parse(localStorage.getItem('fitx_points') || '{}');
+            const k = un.replace(/\s+/g, '');
+            if (!d[k]) d[k] = {name:un,points:0,totalPrograms:0,lastDate:null,history:[]};
+            d[k].points += 1;
+            d[k].totalPrograms += 1;
+            d[k].lastDate = new Date().toISOString();
+            d[k].history.push({date:new Date().toLocaleString('tr-TR'),points:1});
+            localStorage.setItem('fitx_points', JSON.stringify(d));
+            fetch(SHEETS, {
+                method: 'POST', mode: 'no-cors',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'ADD_POINT',data:{isim:un,toplamPuan:d[k].points,toplamProgram:d[k].totalPrograms,sonTarih:new Date().toLocaleString('tr-TR')}})
+            });
+            console.log('✅ ' + un + ' - ' + d[k].points + ' puan');
+        }
+        
+        // Öneri/Şikayet Gönder
+        function submitFeedback(type) {
+            const name = document.getElementById('feedbackName').value.trim();
+            const message = document.getElementById('feedbackMessage').value.trim();
+            
+            // Validasyon
+            if (!name || name.length < 5) {
+                alert('❌ Lütfen adınızı ve soyadınızı tam olarak girin (en az 5 karakter)!');
+                return;
+            }
+            
+            if (!name.includes(' ')) {
+                alert('❌ Lütfen hem adınızı hem de soyadınızı girin!');
+                return;
+            }
+            
+            if (!message || message.length < 10) {
+                alert('❌ Lütfen mesajınızı detaylı yazın (en az 10 karakter)!');
+                return;
+            }
+            
+            const upperName = name.toLocaleUpperCase('tr-TR');
+            
+            const feedback = {
+                name: upperName,
+                message: message,
+                date: new Date().toLocaleString('tr-TR'),
+                type: type
+            };
+            
+            if (type === 'suggestion') {
+                // Öneri kaydet
+                const suggestions = JSON.parse(localStorage.getItem('fitx_suggestions') || '[]');
+                suggestions.push(feedback);
+                localStorage.setItem('fitx_suggestions', JSON.stringify(suggestions));
+                
+                // Google Sheets'e kaydet
+                fetch(SHEETS, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        action: 'ADD_SUGGESTION',
+                        data: {
+                            isim: upperName,
+                            oneri: message,
+                            tarih: feedback.date
+                        }
+                    })
+                });
+                
+                alert('✅ Öneriniz başarıyla kaydedildi!\n\nTeşekkür ederiz, öneriniz değerlendirilecektir.');
+            } else {
+                // Şikayet kaydet
+                const complaints = JSON.parse(localStorage.getItem('fitx_complaints') || '[]');
+                complaints.push(feedback);
+                localStorage.setItem('fitx_complaints', JSON.stringify(complaints));
+                
+                // Google Sheets'e kaydet
+                fetch(SHEETS, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        action: 'ADD_COMPLAINT',
+                        data: {
+                            isim: upperName,
+                            sikayet: message,
+                            tarih: feedback.date
+                        }
+                    })
+                });
+                
+                alert('✅ Şikayetiniz başarıyla kaydedildi!\n\nEn kısa sürede değerlendirilip size dönüş yapılacaktır.');
+            }
+            
+            // Formu temizle ve ana sayfaya dön
+            document.getElementById('feedbackName').value = '';
+            document.getElementById('feedbackMessage').value = '';
+            showHome();
+        }
+    </script>
+</body>
+</html>
